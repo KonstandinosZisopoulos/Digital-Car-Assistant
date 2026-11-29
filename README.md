@@ -10,18 +10,14 @@ Information about a car is usually scattered across documents, photos, notes, or
 
 Users create a personal account, register their car, and can access its details at any time from a phone, tablet, or computer.
 
-## Current Phase: 
-
-The first version focuses on one thing: **user accounts and management of a car's core details.**
-
-**Features**
+## Features
 
 - Registration with email verification, login, password reset
 - Profile management (edit personal details, change password, delete account)
 - Add, view, edit, and delete a car
 - Dashboard with an overview of the vehicle
 
-**Car details**
+## Car Details
 
 | Field | Description |
 |---|---|
@@ -34,7 +30,7 @@ The first version focuses on one thing: **user accounts and management of a car'
 | KTEO | Inspection expiry date |
 | Insurance | Insurance expiry date |
 
-** Current Limitations **
+## Current Limitations
 
 - One car per account
 - Only the minimum necessary personal data is collected (first name, last name, email, phone)
@@ -53,4 +49,4 @@ The project is built to grow step by step, guided by real user needs. Possible d
 - Each user can only access their own data
 - Passwords are never stored in plain text
 - Users can request deletion of their account and data
-- GDPR compliance (Privacy Policy, Terms
+- GDPR compliance (Privacy Policy, Terms of Service) must be reviewed before any public release
