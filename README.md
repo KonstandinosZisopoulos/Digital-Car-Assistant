@@ -10,7 +10,7 @@ Information about a car is usually scattered across documents, photos, notes, or
 
 Users create a personal account, register their car, and can access its details at any time from a phone, tablet, or computer.
 
-## Current Phase: MVP
+## Current Phase: 
 
 The first version focuses on one thing: **user accounts and management of a car's core details.**
 
@@ -34,21 +34,19 @@ The first version focuses on one thing: **user accounts and management of a car'
 | KTEO | Inspection expiry date |
 | Insurance | Insurance expiry date |
 
-**MVP limits**
+** Current Limitations **
 
 - One car per account
 - Only the minimum necessary personal data is collected (first name, last name, email, phone)
 
 ## Direction
 
-The MVP is the foundation. The project will grow step by step on top of it, guided by real user needs. Possible directions:
+The project is built to grow step by step, guided by real user needs. Possible directions:
 
 - Multiple cars per account
 - Reminders for inspection and insurance expiry
 - Maintenance and service history
 - Storage for vehicle documents and files
-
-The order and scope of these steps will be decided after the MVP.
 
 ## Security and Privacy
 
