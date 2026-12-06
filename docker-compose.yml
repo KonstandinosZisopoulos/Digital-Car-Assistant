@@ -1,0 +1,22 @@
+# Docker Compose
+#
+# Runs the PostgreSQL database for local development.
+# Start it with:  docker compose up -d
+# Stop it with:   docker compose stop
+
+services:
+  db:
+    image: postgres:17
+    container_name: dca-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: car_app
+      POSTGRES_PASSWORD: car_app_dev
+      POSTGRES_DB: digital_car_assistant
+    ports:
+      - "5433:5432"
+    volumes:
+      - dca_data:/var/lib/postgresql/data
+
+volumes:
+  dca_data:
