@@ -7,6 +7,7 @@
  *   - removes fields that are not in the DTO
  *   - returns an error if unknown fields are sent
  *   - converts the request data to the right types
+ * - Allows requests from the frontend (CORS, FRONTEND_URL in .env)
  * - Sets up Swagger at /api to see and test the endpoints
  * - Starts the server on the PORT from .env (default: 3000)
  */
@@ -18,6 +19,11 @@ import { AppModule } from './app.module';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
+  // Allow only our frontend to call this API from the browser
+  app.enableCors({
+    origin: [process.env.FRONTEND_URL ?? 'http://localhost:3001'],
+  });
 
   // Turn on validation so every request is checked against its DTO before it reaches the controllers.
   app.useGlobalPipes(
