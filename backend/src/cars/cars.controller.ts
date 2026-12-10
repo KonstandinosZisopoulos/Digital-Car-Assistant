@@ -1,19 +1,29 @@
+/**
+ * Cars Controller
+ *
+ * The endpoints for the car of the logged-in user.
+ * All endpoints need a valid JWT token (JwtAuthGuard).
+ * - POST   /cars     register my car
+ * - GET    /cars/me  see my car
+ * - PATCH  /cars/me  update my car
+ * - DELETE /cars/me  delete my car
+ */
 import {
-  Controller,
-  Get,
-  Post,
   Body,
-  Patch,
-  Param,
-  ParseIntPipe,
+  Controller,
   Delete,
+  Get,
+  Patch,
+  Post,
   UseGuards,
 } from '@nestjs/common';
+import { ApiBearerAuth } from '@nestjs/swagger';
+import { CurrentUser } from '../auth/current-user.decorator';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import type { JwtPayload } from '../auth/jwt-auth.guard';
 import { CarsService } from './cars.service';
 import { CreateCarDto } from './dto/create-car.dto';
 import { UpdateCarDto } from './dto/update-car.dto';
-import { ApiBearerAuth } from '@nestjs/swagger';
-import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
@@ -22,30 +32,25 @@ export class CarsController {
   constructor(private readonly carsService: CarsService) {}
 
   @Post()
-  create(@Body() createCarDto: CreateCarDto) {
-    return this.carsService.create(createCarDto);
+  create(@CurrentUser() user: JwtPayload, @Body() createCarDto: CreateCarDto) {
+    return this.carsService.create(user.sub, createCarDto);
   }
 
-  @Get()
-  findAll() {
-    return this.carsService.findAll();
+  @Get('me')
+  findMine(@CurrentUser() user: JwtPayload) {
+    return this.carsService.findMine(user.sub);
   }
 
-  @Get(':id')
-  findOne(@Param('id', ParseIntPipe) id: number) {
-    return this.carsService.findOne(id);
-  }
-
-  @Patch(':id')
-  update(
-    @Param('id', ParseIntPipe) id: number,
+  @Patch('me')
+  updateMine(
+    @CurrentUser() user: JwtPayload,
     @Body() updateCarDto: UpdateCarDto,
   ) {
-    return this.carsService.update(id, updateCarDto);
+    return this.carsService.updateMine(user.sub, updateCarDto);
   }
 
-  @Delete(':id')
-  remove(@Param('id', ParseIntPipe) id: number) {
-    return this.carsService.remove(id);
+  @Delete('me')
+  removeMine(@CurrentUser() user: JwtPayload) {
+    return this.carsService.removeMine(user.sub);
   }
 }

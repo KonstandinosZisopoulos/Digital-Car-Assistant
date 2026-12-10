@@ -1,12 +1,12 @@
 /**
  * Cars Service
  *
- * The business logic for cars.
- * - create: cleans the plate and saves a new car (409 if the plate exists)
- * - findAll: returns all cars
- * - findOne: returns one car by id (404 if not found)
- * - update: changes only the fields that were sent (404 / 409)
- * - remove: deletes a car by id (404 if not found)
+ * The business logic for cars. Each user can have only one car,
+ * and every method works only on the car of the logged-in user.
+ * - create: saves the user's car (409 if they already have one or the plate exists)
+ * - findMine: returns the user's car (404 if they have none)
+ * - updateMine: changes only the fields that were sent (404 / 409)
+ * - removeMine: deletes the user's car (404 if they have none)
  */
 import {
   ConflictException,
@@ -40,67 +40,49 @@ const GREEK_TO_LATIN: Record<string, string> = {
 export class CarsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(createCarDto: CreateCarDto) {
-    const plate = this.normalizePlate(createCarDto.plate);
+  async create(userId: number, createCarDto: CreateCarDto) {
+    const existingCar = await this.prisma.car.findUnique({
+      where: { userId },
+    });
+    if (existingCar) {
+      throw new ConflictException('You already have a car');
+    }
 
     try {
       return await this.prisma.car.create({
         data: {
           ...createCarDto,
-          plate,
+          plate: this.normalizePlate(createCarDto.plate),
           kteoExpiry: createCarDto.kteoExpiry
             ? new Date(createCarDto.kteoExpiry)
             : undefined,
           insuranceExpiry: createCarDto.insuranceExpiry
             ? new Date(createCarDto.insuranceExpiry)
             : undefined,
+          userId,
         },
       });
     } catch (error) {
-      // P2002 = unique rule broken (the plate already exists)
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2002'
-      ) {
-        throw new ConflictException('A car with this plate already exists');
-      }
-      throw error;
+      this.throwIfPlateExists(error);
     }
   }
 
-  // Makes all plate formats the same: "ικχ-1234" -> "IKX1234"
-  private normalizePlate(plate: string): string {
-    return plate
-      .toUpperCase()
-      .replace(/[\s-]/g, '')
-      .split('')
-      .map((char) => GREEK_TO_LATIN[char] ?? char)
-      .join('');
-  }
-
-  // Returns all cars, oldest first
-  findAll() {
-    return this.prisma.car.findMany({ orderBy: { id: 'asc' } });
-  }
-
-  // Returns one car by id, or 404 if it does not exist
-  async findOne(id: number) {
-    const car = await this.prisma.car.findUnique({ where: { id } });
+  async findMine(userId: number) {
+    const car = await this.prisma.car.findUnique({ where: { userId } });
 
     if (!car) {
-      throw new NotFoundException(`Car with id ${id} not found`);
+      throw new NotFoundException('You have not registered a car yet');
     }
 
     return car;
   }
 
-  // Updates only the fields that were sent. 404 if the car does not exist, 409 if the new plate is taken
-  async update(id: number, updateCarDto: UpdateCarDto) {
-    await this.findOne(id);
+  async updateMine(userId: number, updateCarDto: UpdateCarDto) {
+    await this.findMine(userId);
 
     try {
       return await this.prisma.car.update({
-        where: { id },
+        where: { userId },
         data: {
           ...updateCarDto,
           plate: updateCarDto.plate
@@ -115,20 +97,34 @@ export class CarsService {
         },
       });
     } catch (error) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2002'
-      ) {
-        throw new ConflictException('A car with this plate already exists');
-      }
-      throw error;
+      this.throwIfPlateExists(error);
     }
   }
 
-  // Deletes a car and returns it. 404 if the car does not exist
-  async remove(id: number) {
-    await this.findOne(id);
+  async removeMine(userId: number) {
+    await this.findMine(userId);
 
-    return this.prisma.car.delete({ where: { id } });
+    return this.prisma.car.delete({ where: { userId } });
+  }
+
+  // Makes all plate formats the same: "ικχ-1234" -> "IKX1234"
+  private normalizePlate(plate: string): string {
+    return plate
+      .toUpperCase()
+      .replace(/[\s-]/g, '')
+      .split('')
+      .map((char) => GREEK_TO_LATIN[char] ?? char)
+      .join('');
+  }
+
+  // P2002 = unique rule broken (the plate belongs to another car)
+  private throwIfPlateExists(error: unknown): never {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === 'P2002'
+    ) {
+      throw new ConflictException('A car with this plate already exists');
+    }
+    throw error;
   }
 }

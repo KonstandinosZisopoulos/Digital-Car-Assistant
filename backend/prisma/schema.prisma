@@ -30,6 +30,8 @@ model Car {
   mileage         Int
   kteoExpiry      DateTime? @db.Date
   insuranceExpiry DateTime? @db.Date
+  userId          Int       @unique
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 }
@@ -38,6 +40,7 @@ model User {
   id           Int      @id @default(autoincrement())
   email        String   @unique
   passwordHash String
+  car          Car?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 }
