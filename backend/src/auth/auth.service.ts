@@ -4,11 +4,14 @@
  * The logic for user accounts.
  * - register: hashes the password and creates a new user (409 if the email exists)
  * - login: checks email and password and returns a JWT token (401 if wrong)
+ * - getMe: returns the logged-in user and their car
+ * - deleteMe: deletes the user's account and their car (GDPR)
  * The password is never saved as plain text and never returned.
  */
 import {
   ConflictException,
   Injectable,
+  NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
@@ -65,5 +68,26 @@ export class AuthService {
     });
 
     return { accessToken };
+  }
+
+  // Returns the logged-in user with their car (car is null if they have none)
+  async getMe(userId: number) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, email: true, createdAt: true, car: true },
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    return user;
+  }
+
+  // Deletes the user's account. Their car is deleted too (onDelete: Cascade)
+  async deleteMe(userId: number) {
+    await this.getMe(userId);
+
+    await this.prisma.user.delete({ where: { id: userId } });
   }
 }
